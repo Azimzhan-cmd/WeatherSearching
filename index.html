@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Погода JS</title>
+    
+    <style>
+        /* --- СЮДА МЫ ВСТАВИЛИ ТВОЙ CSS --- */
+        body {
+            background: linear-gradient(135deg, #00feba, #5b548a);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+        }
+
+        .card {
+            background: white;
+            width: 90%;
+            max-width: 470px;
+            padding: 40px 35px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        input {
+            border: 0;
+            outline: 0;
+            background: #ebfffc;
+            color: #555;
+            padding: 10px 25px;
+            height: 60px;
+            border-radius: 30px;
+            flex: 1;
+            margin-right: 16px;
+            font-size: 18px;
+        }
+
+        button {
+            border: 0;
+            outline: 0;
+            background: #ebfffc;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover { background: #d4f7f0; }
+
+        .weather-info { margin-top: 30px; }
+        h1 { font-size: 80px; margin: 10px 0; }
+        h3 { font-size: 45px; font-weight: 400; margin-bottom: 20px; }
+
+        .details {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            margin-top: 50px;
+        }
+
+        .col { display: flex; align-items: center; text-align: left; }
+        .icon-small { width: 40px; margin-right: 10px; }
+        .error { color: red; margin-top: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Прогноз погоды</h2>
+        
+        <div class="search-box">
+            <input type="text" id="city-input" placeholder="Введите город (например, Moscow)">
+            <button id="search-btn">Найти</button>
+        </div>
+
+        <div class="weather-info" id="weather-info" style="display: none;">
+            <img id="weather-icon" src="" alt="Иконка погоды">
+            <h1 id="temp">0°C</h1>
+            <h3 id="city-name">Город</h3>
+            <div class="details">
+                <div class="col">
+                    <img src="https://cdn-icons-png.flaticon.com/512/481/481427.png" class="icon-small">
+                    <div>
+                        <p id="humidity">50%</p>
+                        <p>Влажность</p>
+                    </div>
+                </div>
+                <div class="col">
+                    <img src="https://cdn-icons-png.flaticon.com/512/959/959711.png" class="icon-small">
+                    <div>
+                        <p id="wind">15 км/ч</p>
+                        <p>Ветер</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <p class="error" id="error-message" style="display: none;">Город не найден!</p>
+    </div>
+
+    <script>
+        /* --- СЮДА МЫ ВСТАВИЛИ ТВОЙ JS --- */
+        
+        // Твой API ключ уже встроен сюда
+        const apiKey = "ae83890f3645f849c4a4cfa1ed128bc7"; 
+        const apiUrl = "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+
+        const searchBox = document.querySelector("#city-input");
+        const searchBtn = document.querySelector("#search-btn");
+        const weatherIcon = document.querySelector("#weather-icon");
+        const errorMessage = document.querySelector("#error-message");
+        const weatherInfo = document.querySelector("#weather-info");
+
+        async function checkWeather(city) {
+            try {
+                const response = await fetch(apiUrl + city + `&appid=${apiKey}`);
+
+                if (response.status == 404) {
+                    errorMessage.style.display = "block";
+                    weatherInfo.style.display = "none";
+                } else {
+                    var data = await response.json();
+
+                    document.querySelector("#city-name").innerHTML = data.name;
+                    document.querySelector("#temp").innerHTML = Math.round(data.main.temp) + "°C";
+                    document.querySelector("#humidity").innerHTML = data.main.humidity + "%";
+                    document.querySelector("#wind").innerHTML = data.wind.speed + " км/ч";
+
+                    if (data.weather[0].main == "Clouds") {
+                        weatherIcon.src = "https://cdn-icons-png.flaticon.com/512/1163/1163624.png";
+                    } else if (data.weather[0].main == "Clear") {
+                        weatherIcon.src = "https://cdn-icons-png.flaticon.com/512/869/869869.png";
+                    } else if (data.weather[0].main == "Rain") {
+                        weatherIcon.src = "https://cdn-icons-png.flaticon.com/512/1163/1163657.png";
+                    } else if (data.weather[0].main == "Drizzle") {
+                        weatherIcon.src = "https://cdn-icons-png.flaticon.com/512/3076/3076129.png";
+                    } else if (data.weather[0].main == "Mist") {
+                        weatherIcon.src = "https://cdn-icons-png.flaticon.com/512/4005/4005901.png";
+                    }
+
+                    weatherInfo.style.display = "block";
+                    errorMessage.style.display = "none";
+                }
+            } catch (error) {
+                console.error("Ошибка:", error);
+            }
+        }
+
+        searchBtn.addEventListener("click", () => {
+            checkWeather(searchBox.value);
+        });
+
+        searchBox.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") {
+                checkWeather(searchBox.value);
+            }
+        });
+    </script>
+</body>
+</html>
